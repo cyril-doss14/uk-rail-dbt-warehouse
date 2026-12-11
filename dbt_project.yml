@@ -1,0 +1,19 @@
+name: uk_rail
+version: "1.0.0"
+config-version: 2
+profile: uk_rail
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  raw_path: "data/raw/railway.csv"
+
+models:
+  uk_rail:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

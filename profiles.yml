@@ -1,0 +1,7 @@
+uk_rail:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: rail.duckdb
+      threads: 4
