@@ -39,7 +39,41 @@ make docs     # dbt docs with the lineage graph, served locally
 ## Results
 
 <!-- RESULTS:START -->
-_Run `make build export` to fill this section with your numbers._
+### Results
+
+31,653 journeys · on time **86.8%** · revenue £741,921 · refund exposure £38,702
+
+Least reliable routes (100+ journeys):
+
+| route                                         |   journeys |   on_time_rate |   avg_delay_when_late_min |   revenue_gbp |
+|:----------------------------------------------|-----------:|---------------:|--------------------------:|--------------:|
+| Liverpool Lime Street → London Euston         |       1097 |         0.1987 |                      36.6 |        113299 |
+| Manchester Piccadilly → London Euston         |        345 |         0.2957 |                      24.1 |         33860 |
+| Birmingham New Street → Manchester Piccadilly |        224 |         0.4911 |                      26.1 |          2507 |
+| Manchester Piccadilly → Leeds                 |        142 |         0.5423 |                     143.7 |          1471 |
+| Birmingham New Street → London Euston         |        125 |         0.608  |                      31.2 |          3594 |
+| York → Doncaster                              |        211 |         0.8199 |                      68.9 |          1311 |
+| Manchester Piccadilly → Nottingham            |        158 |         0.8354 |                      53.8 |          2208 |
+| Oxford → Bristol Temple Meads                 |        144 |         0.8542 |                      19.3 |          2859 |
+| Manchester Piccadilly → Liverpool Lime Street |       4628 |         0.8608 |                      67.2 |         17310 |
+| London Paddington → Oxford                    |        485 |         0.8701 |                     nan   |         12859 |
+
+Delays and cancellations by reason:
+
+| delay_reason       |   j |
+|:-------------------|----:|
+| Weather            | 995 |
+| Technical Issue    | 707 |
+| Signal Failure     | 523 |
+| Signal failure     | 447 |
+| Staffing           | 410 |
+| Staff Shortage     | 399 |
+| Weather Conditions | 377 |
+| Traffic            | 314 |
+
+![dashboard](results/dashboard.png)
+
+Verified with the 31,653-row Maven Analytics challenge CSV and a fresh `dbt build`. Six models and 15 data tests passed. The included chart uses matplotlib. Power BI setup is documented separately. The date boundary test assumes the actual arrival belongs to the nearest day because the source supplies times only.
 <!-- RESULTS:END -->
 
 ## Why dbt

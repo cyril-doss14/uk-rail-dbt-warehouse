@@ -19,7 +19,7 @@ for t in ["fct_journeys", "mart_route_performance", "mart_delay_reasons", "mart_
     con.sql(f"select * from {t}").df().to_csv(OUT / f"{t}.csv", index=False)
 
 tot = con.sql("""select count(*) n, avg(case when journey_status='On Time' then 1 else 0 end) ot,
-                 sum(price_gbp) rev, sum(case when refund_requested then price_gbp else 0 end) ref
+                 sum(price_gbp) rev, sum(case when refund_requested then price_gbp else 0 end) as refund_exposure
                  from fct_journeys""").fetchall()[0]
 routes = con.sql("select * from mart_route_performance where journeys >= 100 order by on_time_rate limit 10").df()
 reasons = con.sql("select delay_reason, sum(journeys) j from mart_delay_reasons group by 1 order by 2 desc").df()

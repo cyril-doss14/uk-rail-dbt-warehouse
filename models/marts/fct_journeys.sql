@@ -14,7 +14,7 @@ select
     j.refund_requested,
     case
         when j.journey_status = 'Delayed' and j.actual_arrival_time is not null
-        then ((date_diff('minute', j.scheduled_arrival_time, j.actual_arrival_time) + 1440) % 1440)
+        then {{ arrival_delay_minutes('j.scheduled_arrival_time', 'j.actual_arrival_time') }}
         else 0
     end                                                        as delay_minutes
 from {{ ref('stg_journeys') }} j
