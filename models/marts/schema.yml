@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: dim_station
+    columns:
+      - name: station_id
+        tests: [unique, not_null]
+      - name: station
+        tests: [unique, not_null]
+  - name: fct_journeys
+    description: One row per journey with delay minutes and station keys.
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: departure_station_id
+        tests:
+          - relationships:
+              arguments: {to: ref('dim_station'), field: station_id}
+      - name: delay_minutes
+        tests: [not_null]
+  - name: mart_route_performance
+    columns:
+      - name: route
+        tests: [unique, not_null]

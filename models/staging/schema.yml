@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: stg_journeys
+    description: One row per ticket from the raw file, renamed and typed.
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: journey_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["On Time", "Delayed", "Cancelled"]
+      - name: price_gbp
+        tests: [not_null]
