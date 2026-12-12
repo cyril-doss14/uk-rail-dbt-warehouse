@@ -1,46 +1,37 @@
-# UK rail dbt warehouse
+# UK Rail Analytics Warehouse
 
-A small analytics warehouse built the way analytics teams build them now: raw file → **dbt** staging and marts with tests and docs → a dashboard. It runs locally on **DuckDB**, so there's no cloud account or server to set up.
+A DuckDB and dbt warehouse with tested journey facts, station dimensions and reporting marts.
 
-## The data
+## Key results
 
-[UK Train Rides](https://mavenanalytics.io/data-playground) from the Maven Analytics data playground: about 31,000 National Rail tickets from January to April 2024 with purchase details, routes, scheduled and actual arrival times, delay reasons and refund requests. It's a sample dataset built for practice, not official operator data.
+<!-- KEY:START -->
+| Metric | Value |
+|---|---:|
+| Sample journeys | 31,653 |
+| On-time rate | 86.8% |
+| Recorded ticket revenue | £741,921 |
+| Refund requests exposure | £38,702 |
+<!-- KEY:END -->
 
-Download `railway.csv` from the playground (search "UK Train Rides") and save it as `data/raw/railway.csv`.
+![Rail reliability by route and day](results/dashboard.png)
 
-## The model
+[![GitHub Actions](https://github.com/cyril-doss14/uk-rail-dbt-warehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/cyril-doss14/uk-rail-dbt-warehouse/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB) [![MIT licence](https://img.shields.io/badge/Licence-MIT-28704A)](LICENSE)
 
-```
-data/raw/railway.csv
-  └─ stg_journeys              renamed, typed, one row per ticket (view)
-       ├─ dim_station          every station with a key
-       └─ fct_journeys         journeys with route, delay minutes, days booked ahead
-            ├─ mart_route_performance   on-time %, cancellations, delay, revenue, refund exposure by route
-            ├─ mart_delay_reasons       delays and cancellations by cause
-            └─ mart_daily               journeys, revenue and on-time rate by day
-```
+## Problem
 
-Tests: unique and not-null keys, accepted journey statuses, station relationships, one row per route in the performance mart. `dbt build` runs every model and every test.
+Turn journey records into consistent route and reliability measures.
 
-## Run it
+## Data
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-make setup
-make build    # dbt build: models + tests into rail.duckdb
-make export   # CSVs for Power BI, charts, and the results below
-make docs     # dbt docs with the lineage graph, served locally
-```
+Maven Analytics [UK Train Rides](https://mavenanalytics.io/data-playground/uk-train-rides) is mock National Rail ticket data.
 
-## Dashboard
+## Approach
 
-`make export` writes every mart to `results/*.csv`. In Power BI Desktop: **Get data → Text/CSV** on `fct_journeys.csv`, `dim_station.csv` and the marts, relate `fct_journeys.departure_station_id` to `dim_station.station_id`, and build the pages from `mart_route_performance` (reliability by route), `mart_delay_reasons` and `mart_daily`. `results/dashboard.png` is the same story in matplotlib for the README.
+Type and standardise raw records in staging, then build facts, dimensions and marts. Test row keys, station relationships and arrival-time boundaries.
 
 ## Results
 
 <!-- RESULTS:START -->
-### Results
-
 31,653 journeys · on time **86.8%** · revenue £741,921 · refund exposure £38,702
 
 Least reliable routes (100+ journeys):
@@ -71,11 +62,30 @@ Delays and cancellations by reason:
 | Weather Conditions | 377 |
 | Traffic            | 314 |
 
-![dashboard](results/dashboard.png)
 
 Verified with the 31,653-row Maven Analytics challenge CSV and a fresh `dbt build`. Six models and 15 data tests passed. The included chart uses matplotlib. Power BI setup is documented separately. The date boundary test assumes the actual arrival belongs to the nearest day because the source supplies times only.
 <!-- RESULTS:END -->
 
-## Why dbt
+## What I'd do next
 
-Every number on the dashboard traces back through tested SQL to the raw file. When a definition changes (what counts as "on time", say) it changes in one model and every mart downstream picks it up.
+Validate metrics against another period and build a Power BI report from the exported tables.
+
+## How to run
+
+The run downloads a pinned public-domain copy of the Maven rail CSV when no local file is present.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+make setup
+make run
+make test
+```
+
+Metrics and charts go to `results/`. Runs update the results in this README.
+
+## What I learned
+
+- I write down the grain before designing a fact table.
+- I test arrivals across midnight because a time-only column loses date context.
+- I keep refund requests distinct from refunds actually paid.
